@@ -25,9 +25,10 @@ use Peppermint\Reminders\Models\Reminder;
 interface ErinnerungsVerweis
 {
     /**
-     * @return array{link?: string|null, icon?: string|null, title?: string|null}
+     * @return array{link?: string|null, icon?: string|null, title?: string|null, message?: string|null}
      *         Was davon fehlt, bleibt leer — es ist kein Fehler, zu einem
-     *         Gegenstand nichts sagen zu koennen.
+     *         Gegenstand nichts sagen zu koennen. Fehlt `message` (oder ist
+     *         es null), bleibt der Text die Notiz der Erinnerung.
      */
     public function fuer(Reminder $erinnerung): array;
 }

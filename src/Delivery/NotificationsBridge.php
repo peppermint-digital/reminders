@@ -139,7 +139,10 @@ class NotificationsBridge
             to: $erinnerung->{Reminder::column('user_id')},
             type: $art,
             title: $zusatz['title'] ?? ($erinnerung->title ?: __('Erinnerung')),
-            message: $erinnerung->note,
+            // Der Text gehoert dem Produkt, wenn es einen hat — in AI Brain
+            // der Aufgabentitel samt „— von Name". Ohne Angabe bleibt es die
+            // Notiz der Erinnerung, wie bisher.
+            message: $zusatz['message'] ?? $erinnerung->note,
             // NUR wenn geladen. Ein Zugriff auf die unaufgeloeste Beziehung
             // wirft dort, wo `preventLazyLoading` laeuft — und ein Typ, dessen
             // Klasse es nicht mehr gibt, bleibt absichtlich ungeladen.

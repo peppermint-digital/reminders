@@ -238,3 +238,66 @@ it('bleibt ohne gebundenen Verweis schlicht, statt zu scheitern', function () {
     expect($m->title)->toBe('Nachfassen');
     expect($m->link)->toBeNull();
 });
+
+/*
+| Der Wortlaut der Meldung (vw-paket, 12.12.2026).
+|
+| AI Brain schrieb bisher „Aufgabentitel — von Bastian" in die Meldung. Ueber
+| den geteilten Weg stand dort nur die Notiz der Erinnerung, meist leer: Der
+| Verweis durfte Ziel, Bild und Titel liefern, den Text aber nicht.
+*/
+
+function brueckeMitVerweis(Peppermint\Reminders\Delivery\ErinnerungsVerweis $verweis): NotificationsBridge
+{
+    return new NotificationsBridge(
+        app(\Peppermint\Notifications\Delivery\Notifier::class),
+        new DueReminders,
+        $verweis,
+    );
+}
+
+it('nimmt den Text aus dem Produkt, wenn der Verweis einen liefert', function () {
+    erinnerungFuerBruecke(['note' => 'Notiz der Erinnerung']);
+
+    brueckeMitVerweis(new class implements Peppermint\Reminders\Delivery\ErinnerungsVerweis
+    {
+        public function fuer(Reminder $erinnerung): array
+        {
+            return ['message' => 'Angebot Meier — von Bastian'];
+        }
+    })->zustellen();
+
+    expect(Notification::query()->first()->message)->toBe('Angebot Meier — von Bastian');
+});
+
+it('behaelt die Notiz, wenn der Verweis keinen Text liefert', function () {
+    // Additiv: Ein Produkt, das nur Ziel und Titel bindet (Manager, CRM),
+    // bekommt dieselbe Meldung wie bisher.
+    erinnerungFuerBruecke(['note' => 'Notiz der Erinnerung']);
+
+    brueckeMitVerweis(new Peppermint\Reminders\Tests\Support\VerweisAufDenVorgang)->zustellen();
+
+    expect(Notification::query()->first()->message)->toBe('Notiz der Erinnerung');
+});
+
+it('behaelt die Notiz, wenn der Verweis ausdruecklich keinen Text kennt', function () {
+    erinnerungFuerBruecke(['note' => 'Notiz der Erinnerung']);
+
+    brueckeMitVerweis(new class implements Peppermint\Reminders\Delivery\ErinnerungsVerweis
+    {
+        public function fuer(Reminder $erinnerung): array
+        {
+            return ['message' => null];
+        }
+    })->zustellen();
+
+    expect(Notification::query()->first()->message)->toBe('Notiz der Erinnerung');
+});
+
+it('behaelt ohne Verweis die Notiz als Text', function () {
+    erinnerungFuerBruecke(['note' => 'Notiz der Erinnerung']);
+
+    bruecke()->zustellen();
+
+    expect(Notification::query()->first()->message)->toBe('Notiz der Erinnerung');
+});

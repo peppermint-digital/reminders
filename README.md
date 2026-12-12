@@ -304,6 +304,10 @@ $this->app->bind(ErinnerungsVerweis::class, fn () => new class implements Erinne
 });
 ```
 
+It may also return `title` and `message`. `message` replaces the reminder's
+note as the notification text — AI Brain puts the task title and "— von Name"
+there. Leave it out (or null) and the text stays the note, as before.
+
 Without a binding the notification stays plain — allowed, but without a
 destination. This hook exists because the CRM had a hand-written mail with an
 "open the task" button, and moving to the shared path would have dropped it
